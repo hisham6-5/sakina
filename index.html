@@ -535,7 +535,7 @@ function tickCountdown() {
   let left = Math.max(0, np.at - cur);
   const h = Math.floor(left / 60), m = Math.floor(left % 60), s = Math.floor((left % 1) * 60);
   const cd = $('#npCd');
-  if (cd) cd.innerHTML = h > 0 ? AR(h) + '<small> س </small>' + AR(m) + '<small> د</small>' : AR(m) + '<small> د </small>' + AR(s) + '<small> ث</small>';
+  if (cd) cd.innerHTML = h > 0 ? AR(h) + '<small>ساعة</small> ' + AR(m) + '<small>دقيقة</small>' : AR(m) + '<small>دقيقة</small> ' + AR(s) + '<small>ثانية</small>';
   const arc = $('#ringArc'), txt = $('#ringTxt');
   if (arc) {
     const span = Math.max(1, np.at - np.prev);
@@ -773,12 +773,12 @@ async function openSurah(n) {
   const qs = store.get('sk_qsize', 26);
   document.documentElement.style.setProperty('--qs', qs + 'px');
 
-  let verses = surahCache[n] || store.get('sk_s_' + n, null);
+  let verses = surahCache[n] || store.get('sk_s2_' + n, null);
   if (!verses) {
     try {
       verses = await fetchSurah(n);
       surahCache[n] = verses;
-      try { store.set('sk_s_' + n, verses); } catch (e) {}
+      try { store.set('sk_s2_' + n, verses); } catch (e) {}
     } catch (e) {
       $('#rbody').innerHTML = '<div class="empty"><div>تعذر تحميل السورة</div><div style="font-size:11.5px;margin-top:6px">محتاج اتصال بالإنترنت أول مرة</div><button class="btn ghost" style="margin-top:16px" onclick="openSurah(' + n + ')">حاول تاني</button></div>';
       return;
