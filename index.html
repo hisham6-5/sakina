@@ -423,13 +423,18 @@ async function loadTimes(force){
       paintDate(); renderHome(); renderPrayers();
     }).catch(()=>{});
   if(coords){ return fetchFor(coords.lat, coords.lon, coords.city || 'موقعك'); }
+  let settled = false;
+  const fallback = () => { if(!settled){ settled = true; fetchFor(30.0444, 31.2357, 'القاهرة'); } };
+  const timer = setTimeout(fallback, 2500);
   if(navigator.geolocation){
     navigator.geolocation.getCurrentPosition(p => {
+      if(settled) return;
+      settled = true; clearTimeout(timer);
       const lat = p.coords.latitude.toFixed(4), lon = p.coords.longitude.toFixed(4);
       store.set('sk_coords', {lat, lon, city:'موقعك'});
       fetchFor(lat, lon, 'موقعك');
-    }, () => { fetchFor(30.0444, 31.2357, 'القاهرة'); }, {timeout:8000, maximumAge:86400000});
-  } else { fetchFor(30.0444, 31.2357, 'القاهرة'); }
+    }, () => { clearTimeout(timer); fallback(); }, {timeout:4000, maximumAge:86400000});
+  } else { clearTimeout(timer); fallback(); }
 }
 function paintDate(){
   const d = new Date();
